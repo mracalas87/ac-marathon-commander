@@ -200,7 +200,37 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
 #w-idle{color:var(--warn);font-weight:600}
 .cgroup>label,.chip kbd{display:none}
 #dispatch,#selinfo{display:none}
-#s-battle .controls{gap:8px 18px;align-items:center}
+#s-battle .controls{gap:6px 14px;align-items:center;padding:6px 10px}
+#s-battle .controls .chip{min-height:38px;padding:4px 10px}
+#s-battle .field,#s-build .field{margin-inline:auto;width:100%}
+#s-build .bar{flex-direction:row;flex-wrap:wrap;gap:6px 8px;padding:6px 10px;align-items:center}
+#s-build .barrow{display:contents}
+#s-build .bar .step{padding:2px 6px;gap:6px}
+#s-build .bar .step .chip{min-width:36px;min-height:36px;font-size:1.1rem;padding:0}
+#s-build .bar .barrow .opt.buy{flex:0 1 auto;display:flex;flex-direction:row;align-items:center;gap:8px;padding:4px 10px;min-height:40px}
+#s-build .bar .opt.buy b{font-size:.92rem;font-weight:600}
+#s-build .bar .cost{font-size:.78rem}
+#s-build .bar .chip{min-height:36px;padding:2px 10px}
+#s-build .bar #bt-play{min-height:44px;padding:4px 22px;font-weight:700;font-size:1.05rem}
+#s-build .bar #b-hint,#s-build .bar #bq{flex:1 1 100%;margin:0;font-size:.82rem}
+@media(max-height:880px){#s-build .fcard{display:none}}
+@media(max-width:640px){
+#s-build .bar{gap:4px 5px;padding:5px 6px}
+#s-build .bar .step{flex:1 1 0;min-width:0;justify-content:space-between;padding:1px 3px;gap:1px}
+.credit{margin-top:2px!important;padding:2px 0 0!important}.credit img{width:26px;height:26px}
+#s-build .bar .step .chip{min-width:28px;min-height:32px;font-size:1rem}
+#s-build .bar .step span{font-size:1.05rem}
+#s-build .bar .barrow .opt.buy{flex:1 1 46%;flex-direction:column;align-items:flex-start;gap:0;padding:3px 8px;min-height:44px}
+#s-build .bar #w-idle{flex:1 1 100%}
+#s-build .bar #bt-play{padding:4px 14px;min-height:40px}
+#s-build .bar .chip{padding:2px 7px;min-height:34px}
+#s-build .bar #b-hint{font-size:.74rem;line-height:1.3}
+}
+#s-battle .controls #t-play{min-height:52px;padding:6px 26px;font-size:1.25rem;font-weight:700;background:#2f7a3a;border-color:#d3a95c;color:#fff}
+#s-battle .controls #t-play:not(.on){background:#2f7a3a}
+#s-battle .controls #t-play.on{background:#6b5230}
+#s-battle .hud{padding-top:4px;padding-bottom:4px}
+@media(max-height:780px){#s-battle .fcard.formula{display:none}}
 @media(max-width:900px){#s-build .fcard.formula{display:none}}
 @media(max-width:640px){#s-build .fcard.chart,#s-battle .fcard.chart{display:none}.bhud{position:static;border-radius:10px 10px 0 0;border-width:0 0 1px;background:rgba(12,24,40,.95);flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:6px 10px;pointer-events:auto}.bhud .datebox{width:auto;flex:1 1 100%;flex-direction:row;justify-content:space-between;align-items:center}.bhud .meter{display:none}}
 .home{min-height:58vh;justify-content:center;align-items:center;text-align:center;gap:14px}
@@ -384,7 +414,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600
         <button class="chip" id="o-fall">Fall back<kbd>F</kbd></button></div></div>
       <div class="cgroup"><label>Advice</label><div class="row"><button class="chip ask" id="o-coach"><img class="milt" alt="" width="30" height="30">Ask Miltiades</button></div></div>
       <div class="cgroup"><label>Time</label><div class="row">
-        <button class="chip on" id="t-play">Play<kbd>Space</kbd></button>
+        <button class="chip on" id="t-play">Run battle<kbd>Space</kbd></button>
         <button class="chip" data-spd="1">1x</button><button class="chip" data-spd="2">2x</button><button class="chip" data-spd="3">3x</button><button class="chip" id="t-restart">Restart</button></div></div>
     </div>
     <p class="sel" id="selinfo">Nothing selected.</p>
@@ -1222,7 +1252,22 @@ const Iso = (function () {
     $('#crumbs').hidden = id === 'home';
     $('.credit').hidden = !(id === 'home' || id === 'build' || id === 'battle');
     window.scrollTo(0, 0);
+    fitGame();
   }
+  // Keep the build and battle screens on one page: shrink the picture until nothing scrolls.
+  function fitGame() {
+    const id = !$('#s-build').hidden ? 'build' : !$('#s-battle').hidden ? 'battle' : null;
+    if (!id) return;
+    const f = $('#s-' + id + ' .field'), c = id === 'build' ? $('#bcv') : $('#cv');
+    if (!c || !c.width) return;
+    const ar = c.width / c.height, de = document.documentElement;
+    f.style.maxWidth = 'none';
+    const other = de.scrollHeight - f.offsetHeight + 6;
+    const w = Math.max(Math.min((window.innerHeight - other) * ar, 4000), Math.min(f.parentNode.clientWidth, 420));
+    f.style.maxWidth = Math.round(w) + 'px';
+  }
+  window.addEventListener('resize', fitGame);
+  setInterval(fitGame, 400);
 
   // ---------- vote ----------
   $$('[data-vote]').forEach(b => b.onclick = () => {
@@ -1292,7 +1337,7 @@ const Iso = (function () {
     const r = mini.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
     zw.scrollLeft = fx * zw.scrollWidth - zw.clientWidth / 2; zw.scrollTop = fy * zw.scrollHeight - zw.clientHeight / 2;
   });
-  function fitZoomBox() { zw.style.aspectRatio = VB.cw + ' / ' + VB.ch; }
+  function fitZoomBox() { zw.style.aspectRatio = VB.cw + ' / ' + VB.ch; zw.parentNode.style.setProperty('--ar', VB.cw / VB.ch); }
   $('#z-in').onclick = () => setZoom(zoom + 0.35);
   $('#z-out').onclick = () => setZoom(zoom - 0.35);
   $('#z-out').disabled = true;
@@ -1312,7 +1357,7 @@ const Iso = (function () {
     $('#c-note').textContent = 'Miltiades led about 10,000 Athenians with strong wings and a thin centre.' + (st.plan !== 'wings' ? ' You chose a different line, so his plan will not work as well.' : '') + (st.N < 10 ? ' You have ' + st.N + ' squads, so it will be harder.' : '');
     st.orders = 0; st.paused = true; st.spd = 1; st.done = false; st.intro = true; pings = []; log.length = 0; series.t = 0; series.g = [[0, 100]]; series.p = [[0, 100]];
     $('#intro').hidden = false; $('#over').hidden = true;
-    log.unshift({ t: 0, text: 'Your army is in position. Give your first orders, then press Play.' }); renderLog();
+    log.unshift({ t: 0, text: 'Your army is in position. Give your first orders, then press Run battle.' }); renderLog();
     syncTime(); show('battle');
     if (!bg) bg = buildBg();
     ensureLoop();
@@ -1374,7 +1419,7 @@ const Iso = (function () {
   $('#t-play').onclick = () => { st.paused = !st.paused; syncTime(); };
   $$('[data-spd]').forEach(b => b.onclick = () => { st.spd = +b.dataset.spd; st.paused = false; syncTime(); });
   function syncTime() {
-    $('#t-play').firstChild.textContent = st.paused ? 'Play' : 'Pause';
+    $('#t-play').firstChild.textContent = st.paused ? 'Run battle' : 'Pause';
     $('#t-play').classList.toggle('on', !st.paused);
     $$('[data-spd]').forEach(b => b.classList.toggle('on', +b.dataset.spd === st.spd));
   }
@@ -1607,7 +1652,7 @@ const DARIUS = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFB
     { q: 'What were the Persians good at?', o: ['Archers shooting from far away, and fast horsemen', 'Fighting in tight blocks with long spears', 'Building walls round cities'], a: 0, why: 'The Persians had many archers and fast horsemen. The Greeks were slower but tough face to face.' },
     { q: 'What happens when the clock reaches 12 September?', o: ['Building stops and you march to Marathon', 'The Persians surrender', 'Your workers gather double'], a: 0, why: 'On that date you can build no more. Your army marches to Marathon.' }
   ];
-  const PASS = 5;   // 5 out of 7 is about 71%
+  const PASS = 4;   // 4 out of 7 is about 57%
   let qi = 0, qFirst = 0, qWrong = [];
   function startQuiz() { qi = 0; qFirst = 0; qWrong = []; renderQ(); show('quiz'); }
   function renderQ() {
